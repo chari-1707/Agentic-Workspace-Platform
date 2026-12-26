@@ -1,4 +1,4 @@
-import { OrganizationSwitcher, Show, SignInButton, SignUpButton, useAuth } from "@clerk/nextjs";
+import { OrganizationSwitcher, Show, SignInButton, SignUpButton, useAuth, UserButton } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -60,7 +60,7 @@ const SiteHeader = () => {
                             <Link href="/dashboard">Dashboard</Link>
                         </Button>
                     )}
-                    {/* <UserButton /> */}
+                    <UserButton />
                 </Show>
             </div>
         </header>
