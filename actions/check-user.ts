@@ -1,10 +1,6 @@
 "use server";
 
-"use server";
-
 import { currentUser } from "@clerk/nextjs/server";
-// import { prisma } from "@/lib/prisma";
-
 import { prisma } from "../lib/prisma";
 
 // Looks up the local User row by clerkId, creating it on first sight.
