@@ -36,20 +36,38 @@ export async function getEntitlements(ownerId: string) {
         for (const item of subscription.subscriptionItems) {
             // past_due keeps access while Clerk retries the payment.
             if (item.status === "active" || item.status === "past_due") {
-                item.plan?.features.forEach(feature => features.add(feature.slug));
+                item.plan?.features?.forEach(feature => features.add(feature.slug));
             }
         }
-    } catch {
-        // No subscription (or Clerk unreachable): treat as the free plan.
+        if (process.env.NODE_ENV === "development") {
+            console.info("[billing] entitlements", {
+                ownerId,
+                items: subscription.subscriptionItems.map(item => ({
+                    status: item.status,
+                    plan: item.plan?.slug ?? null,
+                    isDefault: item.plan?.isDefault ?? null,
+                    features: item.plan?.features?.map(f => f.slug) ?? [],
+                })),
+            });
+        }
+    } catch (error) {
+        // No subscription (or Clerk unreachable): treat as the free plan, but log so real errors aren't hidden.
+        console.error("[billing] failed to load subscription for", ownerId, error);
     }
 
     const paid = PROMPT_FEATURES.find(({ feature }) => features.has(feature));
     let promptLimit = FREE_MONTHLY_PROMPTS;
     if (paid) {
-        const members = isOrg
-            ? ((await clerk.organizations.getOrganization({ organizationId: ownerId, includeMembersCount: true }))
-                  .membersCount ?? 1)
-            : 1;
+        let members = 1;
+        if (isOrg) {
+            try {
+                members =
+                    (await clerk.organizations.getOrganization({ organizationId: ownerId, includeMembersCount: true }))
+                        .membersCount ?? 1;
+            } catch (error) {
+                console.error("[billing] failed to fetch organization member count for", ownerId, error);
+            }
+        }
         promptLimit = paid.perMember * members;
     }
 
@@ -65,4 +83,17 @@ export async function getEntitlements(ownerId: string) {
 function startOfMonthUtc() {
     const now = new Date();
     return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+// This month's prompts against the owner's allowance.
+export async function getPromptUsage(ownerId: string) {
+    const [{ promptLimit, isPaid }, used] = await Promise.all([
+        getEntitlements(ownerId),
+        prisma.agentPrompt.count({ where: { ownerId, createdAt: { gte: startOfMonthUtc() } } }),
+    ]);
+    return { used, limit: promptLimit, isPaid };
+}
+
+export async function recordPrompt(ownerId: string, userId: string, workspaceId: string) {
+    await prisma.agentPrompt.create({ data: { ownerId, userId, workspaceId } });
 }
