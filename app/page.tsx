@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, FileText, Kanban, PenTool } from "lucide-react";
+import { FileText, Kanban, PenTool } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FeatureMock } from "@/app/_components/FeatureMocks";
+import { StartBuildingButton } from "@/app/_components/StartBuildingButton";
 import {
     AUDIENCE_STRIP,
     CLOSING_CTA,
@@ -45,12 +46,7 @@ export default function Home() {
                 </p>
 
                 <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
-                    <Button asChild size="lg" className="h-11 px-6">
-                        <Link href={HERO_CONTENT.primaryCta.href}>
-                            {HERO_CONTENT.primaryCta.label}
-                            <ArrowRight data-icon="inline-end" />
-                        </Link>
-                    </Button>
+                    <StartBuildingButton label={HERO_CONTENT.primaryCta.label} />
                     <Button asChild variant="outline" size="lg" className="h-11 px-6">
                         <Link href={HERO_CONTENT.secondaryCta.href}>{HERO_CONTENT.secondaryCta.label}</Link>
                     </Button>
@@ -260,12 +256,7 @@ export default function Home() {
                     {CLOSING_CTA.subtitle}
                 </p>
                 <div className="mt-9">
-                    <Button asChild size="lg" className="h-11 px-6">
-                        <Link href={CLOSING_CTA.cta.href}>
-                            {CLOSING_CTA.cta.label}
-                            <ArrowRight data-icon="inline-end" />
-                        </Link>
-                    </Button>
+                    <StartBuildingButton label={CLOSING_CTA.cta.label} />
                 </div>
             </section>
 

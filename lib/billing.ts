@@ -39,17 +39,6 @@ export async function getEntitlements(ownerId: string) {
                 item.plan?.features?.forEach(feature => features.add(feature.slug));
             }
         }
-        if (process.env.NODE_ENV === "development") {
-            console.info("[billing] entitlements", {
-                ownerId,
-                items: subscription.subscriptionItems.map(item => ({
-                    status: item.status,
-                    plan: item.plan?.slug ?? null,
-                    isDefault: item.plan?.isDefault ?? null,
-                    features: item.plan?.features?.map(f => f.slug) ?? [],
-                })),
-            });
-        }
     } catch (error) {
         // No subscription (or Clerk unreachable): treat as the free plan, but log so real errors aren't hidden.
         console.error("[billing] failed to load subscription for", ownerId, error);
@@ -75,7 +64,7 @@ export async function getEntitlements(ownerId: string) {
         isPaid: !!paid,
         promptLimit,
         unlimitedWorkspaces: features.has("unlimited_workspaces"),
-        publicSharing: features.has("public_sharing"),
+        publicSharing: features.has("public_share_links"),
         pdfExport: features.has("pdf_export"),
     };
 }

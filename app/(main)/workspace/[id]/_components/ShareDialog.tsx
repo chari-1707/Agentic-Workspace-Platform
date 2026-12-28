@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Check, Copy, ExternalLink, FileText, Loader2, Lock, PenTool, RefreshCw, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { setWorkspaceSharing } from "@/actions/workspace";
@@ -82,6 +82,7 @@ export function ShareDialog({
     const [shareError, setShareError] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
     const [exporting, setExporting] = useState<"doc" | "canvas" | null>(null);
+    const upgradeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     if (prevInitialToken !== initialShareToken) {
         setPrevInitialToken(initialShareToken);
@@ -103,13 +104,17 @@ export function ShareDialog({
 
     const requestUpgrade = (reason: (typeof UPGRADE_REASONS)[keyof typeof UPGRADE_REASONS]) => {
         setOpen(false);
+        if (upgradeTimer.current) clearTimeout(upgradeTimer.current);
         // Let the modal ShareDialog finish closing so its overlay/focus trap doesn't collide
         // with the non-modal UpgradeDialog (which hosts Clerk's PricingTable drawer).
-        setTimeout(() => openUpgrade(reason), 120);
+        upgradeTimer.current = setTimeout(() => {
+            upgradeTimer.current = null;
+            openUpgrade(reason);
+        }, 120);
     };
 
     const handleToggleSharing = async (checked: boolean) => {
-        if (checked && !canShare) {
+        if (!canShare && (checked || !shareToken)) {
             requestUpgrade(UPGRADE_REASONS.sharing);
             return;
         }
@@ -289,6 +294,7 @@ export function ShareDialog({
                             id="public-link-switch"
                             checked={!!shareToken}
                             disabled={isUpdatingShare}
+                            aria-label={canShare ? "Toggle public link" : "Public link (paid feature)"}
                             onCheckedChange={handleToggleSharing}
                         />
                     </div>
@@ -393,11 +399,11 @@ export function ShareDialog({
                                     )}
                                     Document
                                 </span>
-                                {!canExportPdf && <Lock className="size-3 text-muted-foreground" />}
+                                {!canExportPdf && <Lock className="size-3 text-primary" />}
                             </span>
                             <span className="text-[11px] font-normal text-muted-foreground">
                                 {!canExportPdf
-                                    ? "Upgrade to export"
+                                    ? "Paid plans only"
                                     : docEditor
                                       ? "Export live doc"
                                       : "Open doc panel"}
@@ -420,11 +426,11 @@ export function ShareDialog({
                                     )}
                                     Canvas
                                 </span>
-                                {!canExportPdf && <Lock className="size-3 text-muted-foreground" />}
+                                {!canExportPdf && <Lock className="size-3 text-primary" />}
                             </span>
                             <span className="text-[11px] font-normal text-muted-foreground">
                                 {!canExportPdf
-                                    ? "Upgrade to export"
+                                    ? "Paid plans only"
                                     : canvasEditor
                                       ? "2× PNG page"
                                       : "Open canvas panel"}

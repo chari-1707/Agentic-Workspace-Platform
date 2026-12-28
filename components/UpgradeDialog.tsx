@@ -37,13 +37,13 @@ export function UpgradeDialogProvider({ children }: { children: ReactNode }) {
             {reason !== null && (
                 <div
                     aria-hidden="true"
-                    className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs"
+                    className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs"
                     onClick={close}
                 />
             )}
             <Dialog open={reason !== null} modal={false} onOpenChange={open => !open && close()}>
                 <DialogContent
-                    className="max-h-[90dvh] overflow-y-auto sm:max-w-5xl"
+                    className="z-[70] max-h-[90dvh] overflow-y-auto sm:max-w-5xl"
                     onPointerDownOutside={e => {
                         if (isClerkOrRadixOverlay(e.target)) e.preventDefault();
                     }}
